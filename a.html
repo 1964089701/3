@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>太阳系复合变换</title>
+<style>
+    body {
+        background-color: black;
+        color: white;
+        text-align: center;
+        font-family: "Microsoft YaHei";
+    }
+    canvas {
+        background-color: black;
+        border: 1px solid white;
+        margin-top: 20px;
+    }
+</style>
+</head>
+<body>
+<h1>🌞 太阳系复合变换 </h1>
+<canvas id="solarCanvas" width="800" height="800"></canvas>
+
+<script>
+"use strict";
+
+const canvas = document.getElementById("solarCanvas");
+const ctx = canvas.getContext("2d");
+
+const cx = canvas.width / 2;
+const cy = canvas.height / 2;
+
+// 太阳
+const sun = { radius: 40, color: "yellow" };
+
+// 各行星参数
+const planets = [
+    { name: "水星", orbit: 70, radius: 6, color: "gray", speed: 0.03 },
+    { name: "金星", orbit: 100, radius: 9, color: "orange", speed: 0.025 },
+    { name: "地球", orbit: 140, radius: 10, color: "blue", speed: 0.02 },
+    { name: "火星", orbit: 180, radius: 8, color: "red", speed: 0.017 },
+    { name: "木星", orbit: 240, radius: 18, color: "sandybrown", speed: 0.012 },
+    { name: "土星", orbit: 300, radius: 16, color: "gold", speed: 0.01 },
+    { name: "天王星", orbit: 360, radius: 12, color: "lightblue", speed: 0.008 },
+    { name: "海王星", orbit: 420, radius: 12, color: "blueviolet", speed: 0.006 }
+];
+
+// 行星当前角度
+let angles = new Array(planets.length).fill(0);
+
+function drawSolarSystem() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 绘制太阳
+    ctx.beginPath();
+    ctx.arc(cx, cy, sun.radius, 0, Math.PI * 2);
+    ctx.fillStyle = sun.color;
+    ctx.shadowColor = "yellow";
+    ctx.shadowBlur = 30;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // 绘制每颗行星及其轨道
+    for (let i = 0; i < planets.length; i++) {
+        const p = planets[i];
+        const angle = angles[i];
+
+        // 轨道
+        ctx.beginPath();
+        ctx.arc(cx, cy, p.orbit, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,255,255,0.15)";
+        ctx.stroke();
+
+        // 行星位置
+        const x = cx + p.orbit * Math.cos(angle);
+        const y = cy + p.orbit * Math.sin(angle);
+
+        // 绘制行星
+        ctx.beginPath();
+        ctx.arc(x, y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+
+        // 地球加上月亮
+        if (p.name === "地球") {
+            const moonOrbit = 25;
+            const moonAngle = angles[i] * 12;
+            const moonX = x + moonOrbit * Math.cos(moonAngle);
+            const moonY = y + moonOrbit * Math.sin(moonAngle);
+
+            // 绘制月亮轨道
+            ctx.beginPath();
+            ctx.arc(x, y, moonOrbit, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(255,255,255,0.1)";
+            ctx.stroke();
+
+            // 绘制月亮
+            ctx.beginPath();
+            ctx.arc(moonX, moonY, 4, 0, Math.PI * 2);
+            ctx.fillStyle = "lightgray";
+            ctx.fill();
+        }
+
+        // 更新角度（控制公转速度）
+        angles[i] += p.speed;
+    }
+
+    requestAnimationFrame(drawSolarSystem);
+}
+
+drawSolarSystem();
+</script>
+</body>
+</html>
